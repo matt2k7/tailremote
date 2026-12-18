@@ -274,7 +274,9 @@ export function installTouchInput({
             clampCursorToViewport();
           }
         } else if (g.target) {
-          send({ type: 'wheel', ...state.pos, dx: -dx, dy: -dy, modifiers: modifiers() });
+          // Zoomed in: two-finger drag pans the view (RustDesk-style). Otherwise scroll the remote window.
+          if (zoom.isZoomed) zoom.panBy(dx, dy);
+          else send({ type: 'wheel', ...state.pos, dx: -dx, dy: -dy, modifiers: modifiers() });
         }
         g.span = distance;
       } else {

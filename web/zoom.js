@@ -32,9 +32,10 @@ export function createZoom(stage, video) {
   }
 
   function offset(start, viewLength, imageLength) {
-    return imageLength <= viewLength
-      ? (viewLength - imageLength) / 2
-      : Math.max(viewLength - imageLength, Math.min(0, start));
+    if (imageLength <= viewLength) return (viewLength - imageLength) / 2;
+    // Allow the picture edge to travel to the viewport centre (blank space past the edge).
+    const overscroll = viewLength / 2;
+    return Math.max(viewLength - imageLength - overscroll, Math.min(overscroll, start));
   }
 
   function offsetY(start, viewLength, imageLength) {
@@ -45,7 +46,9 @@ export function createZoom(stage, video) {
         ? Math.max(centered - slack, Math.min(centered, start))
         : centered;
     }
-    return Math.max(viewLength - imageLength - slack, Math.min(0, start));
+    // Allow the picture edge to travel to the viewport centre (blank space past the edge).
+    const overscroll = viewLength / 2;
+    return Math.max(viewLength - imageLength - slack - overscroll, Math.min(overscroll, start));
   }
 
   let onChange = null;
